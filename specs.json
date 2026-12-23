@@ -1,0 +1,60 @@
+{
+  "version": "2026.12",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "aspect": "9:16"
+  },
+  "reference": "https://shortdramamap.com/studio/vertical-safe-zone-checker",
+  "platforms": {
+    "tiktok_organic": {
+      "topPx": 150,
+      "bottomPx": 420,
+      "leftPx": 60,
+      "rightPx": 140,
+      "notes": "Avoid right-rail engagement stack and bottom caption/audio ticker."
+    },
+    "tiktok_spark_ads": {
+      "topPx": 180,
+      "bottomPx": 540,
+      "leftPx": 60,
+      "rightPx": 150,
+      "notes": "Extra lower margin required for CTA button + sponsored tag."
+    },
+    "instagram_reels": {
+      "topPx": 220,
+      "bottomPx": 420,
+      "leftPx": 60,
+      "rightPx": 130,
+      "notes": "4:5 grid crop centers on y=285..1635 for profile preview."
+    },
+    "youtube_shorts": {
+      "topPx": 160,
+      "bottomPx": 380,
+      "leftPx": 60,
+      "rightPx": 140,
+      "notes": "Bottom channel bar + subscribe chip reserve 380px."
+    },
+    "facebook_reels": {
+      "topPx": 180,
+      "bottomPx": 440,
+      "leftPx": 60,
+      "rightPx": 140,
+      "notes": "Bottom CTA overlay varies by feed placement."
+    },
+    "snapchat_spotlight": {
+      "topPx": 200,
+      "bottomPx": 360,
+      "leftPx": 60,
+      "rightPx": 120,
+      "notes": "Top camera/header bar + bottom sound bar."
+    }
+  },
+  "subtitles": {
+    "maxCharsPerLineEn": 32,
+    "maxLines": 2,
+    "maxReadingSpeedCps": 17,
+    "minDurationMs": 900,
+    "guide": "https://shortdramamap.com/guides/vertical-microdrama-subtitle-cpl-cps-standards"
+  }
+}
