@@ -7,13 +7,16 @@ Machine-readable `1080×1920` pixel safe-zone boundaries for TikTok Organic, Tik
 ## Live Creator Tools & Cost Guides
 
 - [ShortDramaMap Home — Pricing & Vertical Creator Hub](https://shortdramamap.com/)
+- [16 Short Drama Apps Pricing & Auto-Renewal Cancellation Hub](https://shortdramamap.com/apps)
+- [ReelShort Pricing & Cancel Guide](https://shortdramamap.com/apps/reelshort)
+- [DramaBox Pricing & Cancel Guide](https://shortdramamap.com/apps/dramabox)
+- [ShortMax Pricing & Cancel Guide](https://shortdramamap.com/apps/shortmax)
+- [MyDrama Pricing & Cancel Guide](https://shortdramamap.com/apps/mydrama)
+- [10 Vertical 9:16 Safe-Zone & PNG Overlay Specs Hub](https://shortdramamap.com/specs)
+- [TikTok Spark Ads 9:16 Safe-Zone Blueprint + PNG Grid](https://shortdramamap.com/specs/tiktok-spark-ads-safe-zone)
+- [Instagram Reels 9:16 Safe-Zone Blueprint + PNG Grid](https://shortdramamap.com/specs/instagram-reels-safe-zone)
+- [YouTube Shorts 9:16 Safe-Zone Blueprint + PNG Grid](https://shortdramamap.com/specs/youtube-shorts-safe-zone)
 - [Episode Unlock Total Cost Calculator](https://shortdramamap.com/pricing/episode-unlock-cost-calculator)
-- [Weekly VIP vs Coin Pack Break-Even Calculator](https://shortdramamap.com/pricing/vip-vs-coins-break-even-calculator)
-- [ReelShort Episode Cost Estimator](https://shortdramamap.com/pricing/reelshort-cost-calculator)
-- [9:16 Vertical Safe Zone Checker (Live Overlay)](https://shortdramamap.com/studio/vertical-safe-zone-checker)
-- [Vertical Subtitle CPL/CPS Timing Checker](https://shortdramamap.com/guides/vertical-microdrama-subtitle-cpl-cps-standards)
-- [9:16 Vertical Drama Pixel Safe-Zone Specs](https://shortdramamap.com/guides/9-16-vertical-drama-safe-zone-pixel-specs)
-- [How to Avoid Weekly Auto-Renewal Subscription Traps](https://shortdramamap.com/guides/how-to-avoid-20-dollar-weekly-vip-auto-renewal-traps)
 - [Free Embeddable Creator Widgets](https://shortdramamap.com/widgets)
 
 ## Quick JSON Spec (`specs.json`)
