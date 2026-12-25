@@ -8,6 +8,7 @@
   "reference": "https://shortdramamap.com/studio/vertical-safe-zone-checker",
   "platforms": {
     "tiktok_organic": {
+      "label": "TikTok Organic",
       "topPx": 150,
       "bottomPx": 420,
       "leftPx": 60,
@@ -15,6 +16,7 @@
       "notes": "Avoid right-rail engagement stack and bottom caption/audio ticker."
     },
     "tiktok_spark_ads": {
+      "label": "TikTok Spark Ads",
       "topPx": 180,
       "bottomPx": 540,
       "leftPx": 60,
@@ -22,6 +24,7 @@
       "notes": "Extra lower margin required for CTA button + sponsored tag."
     },
     "instagram_reels": {
+      "label": "Instagram Reels",
       "topPx": 220,
       "bottomPx": 420,
       "leftPx": 60,
@@ -29,6 +32,7 @@
       "notes": "4:5 grid crop centers on y=285..1635 for profile preview."
     },
     "youtube_shorts": {
+      "label": "YouTube Shorts",
       "topPx": 160,
       "bottomPx": 380,
       "leftPx": 60,
@@ -36,6 +40,7 @@
       "notes": "Bottom channel bar + subscribe chip reserve 380px."
     },
     "facebook_reels": {
+      "label": "Facebook Reels",
       "topPx": 180,
       "bottomPx": 440,
       "leftPx": 60,
@@ -43,6 +48,7 @@
       "notes": "Bottom CTA overlay varies by feed placement."
     },
     "snapchat_spotlight": {
+      "label": "Snapchat Spotlight",
       "topPx": 200,
       "bottomPx": 360,
       "leftPx": 60,
