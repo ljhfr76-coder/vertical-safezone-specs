@@ -3,63 +3,298 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230f172a%22%2F%3E%3Cpath%20d%3D%22M9%2011l5%205-5%205M16%2021h7%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E" />
   <title>9:16 Vertical Safe-Zone FFmpeg Generator — MIT Open Specs</title>
   <meta name="description" content="Interactive 1080x1920 vertical video safe-zone calculator loading specs.json and generating ready-to-run FFmpeg drawbox overlay commands." />
-  <style>:root { --accent: #a78bfa; }
-  :root { color-scheme: dark; --bg: #0b0f17; --card: #121927; --border: #23324d; --text: #e6eef9; --muted: #99acc4; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
-  main { max-width: 920px; margin: 0 auto; padding: 40px 20px 72px; }
-  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--accent); color: var(--accent); background: rgba(255,255,255,0.03); }
-  h1 { font-size: 30px; line-height: 1.2; margin: 12px 0 8px; }
-  h2 { font-size: 18px; margin: 0 0 12px; }
-  p.lead { color: var(--muted); margin: 0 0 22px; }
-  .card { margin-top: 22px; padding: 20px 22px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); }
-  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-  label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); font-weight: 600; }
-  input, select, textarea { background: #0a101b; color: var(--text); border: 1px solid #2b3c5e; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; }
-  button { background: var(--accent); color: #071018; border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 700; cursor: pointer; font-size: 14px; }
-  pre, code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
-  pre { background: #080d16; border: 1px solid #1f2d47; border-radius: 10px; padding: 14px; overflow-x: auto; white-space: pre-wrap; margin: 12px 0 0; }
-  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-  .links a { display: inline-block; padding: 7px 12px; border-radius: 8px; border: 1px solid #2b3c5e; color: #8ad0ff; text-decoration: none; font-size: 13px; font-weight: 600; }
-  .links a:hover { border-color: var(--accent); color: #fff; }
-  .svg-wrap { margin-top: 14px; background: #fff; border-radius: 10px; padding: 10px; overflow: auto; }
-  footer { margin-top: 36px; font-size: 13px; color: #7e90aa; }
+  <style>:root { --accent: #e11d48; --accent-soft: #fff1f2; }
+  :root {
+    color-scheme: light;
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --surface-sub: #f1f4f8;
+    --border: #dfe4ec;
+    --border-strong: #c7d0de;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --code-bg: #0f172a;
+    --code-ink: #e2e8f0;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; padding: 0; overflow-x: clip; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1080px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .crumb {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13.5px; font-weight: 600; color: var(--muted); text-decoration: none;
+  }
+  .crumb strong { color: var(--ink); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+  .crumb:hover { color: var(--ink); }
+  .top-meta { display: inline-flex; align-items: center; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+    background: var(--accent-soft, #eef2ff); color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .chip-neutral {
+    background: var(--surface-sub); color: var(--ink-2); border-color: var(--border);
+  }
+  .gh-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink); text-decoration: none;
+    font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    transition: border-color 150ms ease, background-color 150ms ease, transform 150ms var(--ease-out);
+  }
+  .gh-link:hover { border-color: var(--ink); background: var(--surface-sub); }
+  .gh-link:active { transform: scale(0.97); }
+  main { max-width: 1080px; margin: 0 auto; padding: 36px 20px 72px; }
+  .hero { max-width: 72ch; margin-bottom: 28px; }
+  h1 {
+    font-size: clamp(26px, 3.6vw, 38px); line-height: 1.14; letter-spacing: -0.03em;
+    margin: 0 0 10px; color: var(--ink); font-weight: 800; text-wrap: balance;
+  }
+  h2 { font-size: 16.5px; line-height: 1.3; margin: 0 0 4px; color: var(--ink); font-weight: 700; letter-spacing: -0.015em; }
+  h3 { font-size: 14px; margin: 0 0 8px; color: var(--ink-2); font-weight: 700; }
+  p.lead { color: var(--ink-2); margin: 0; font-size: 15.5px; line-height: 1.65; }
+  p.sub { color: var(--muted); margin: 0 0 16px; font-size: 13.5px; }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .panel + .panel { margin-top: 20px; }
+  .split { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
+  .grid-2 { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-auto { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .kpi-row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin-bottom: 14px; }
+  .kpi {
+    background: var(--surface-sub); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .kpi-label { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .kpi-val {
+    margin-top: 3px; font-size: 17px; font-weight: 800; color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums;
+  }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+  input, select, textarea {
+    width: 100%; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--border-strong); border-radius: 9px;
+    padding: 9px 11px; font: inherit; font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  .presets { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+  .preset-btn {
+    background: var(--surface-sub); color: var(--ink-2);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 140ms var(--ease-out);
+  }
+  .preset-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+  .preset-btn:active { transform: scale(0.97); }
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    background: var(--accent); color: #ffffff; border: 0; border-radius: 9px;
+    padding: 9px 16px; font-weight: 700; font-size: 13.5px; cursor: pointer; white-space: nowrap;
+    text-decoration: none;
+    transition: filter 150ms ease, transform 150ms var(--ease-out);
+  }
+  .btn-primary:hover { filter: brightness(0.93); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 9px;
+    padding: 8px 13px; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap;
+    text-decoration: none;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, transform 150ms var(--ease-out);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft, #f8fafc); }
+  .btn-secondary:active { transform: scale(0.97); }
+  .code-block { position: relative; margin-top: 12px; }
+  .code-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #172033; color: #94a3b8;
+    padding: 7px 12px; border-radius: 10px 10px 0 0; border: 1px solid #1e293b; border-bottom: 0;
+    font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .copy-btn {
+    background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 6px; padding: 3px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: background-color 140ms ease, transform 140ms var(--ease-out);
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.16); }
+  .copy-btn:active { transform: scale(0.96); }
+  pre, code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; }
+  p code, li code {
+    background: var(--surface-sub); border: 1px solid var(--border); border-radius: 5px;
+    padding: 1px 6px; color: var(--ink); font-size: 0.88em;
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-ink);
+    border: 1px solid #1e293b; border-radius: 0 0 10px 10px;
+    padding: 14px 16px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; margin: 0; line-height: 1.55;
+  }
+  pre.solo { border-radius: 10px; }
+  .visual-stage {
+    background: var(--surface-sub); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .svg-wrap {
+    margin-top: 14px; background: #ffffff; border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; overflow: auto;
+  }
+  .svg-wrap svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .status-ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .status-warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  .status-fail { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .token-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+  .token-chip {
+    display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 7px;
+    background: var(--accent-soft, #ecfdf5); color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; font-weight: 600;
+  }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .bento { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .repo-card {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 24px;
+    transition: border-color 160ms ease, box-shadow 180ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .repo-card:hover { border-color: var(--border-strong); box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.14); transform: translateY(-2px); }
+  .repo-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .repo-icon {
+    width: 36px; height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--card-soft); color: var(--card-accent);
+    border: 1px solid color-mix(in srgb, var(--card-accent) 22%, transparent);
+  }
+  .repo-name { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 15.5px; font-weight: 700; color: var(--ink); margin: 0 0 6px; }
+  .repo-desc { font-size: 14px; color: var(--ink-2); margin: 0; line-height: 1.6; }
+  footer {
+    margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    font-size: 13px; color: var(--muted);
+  }
+  footer a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 820px) {
+    .split, .bento { grid-template-columns: 1fr; }
+    .panel { padding: 18px; }
+    main { padding: 24px 16px 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .repo-card:hover, .btn-primary:active, .btn-secondary:active { transform: none !important; }
+  }
 </style>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"vertical-safezone-specs","codeRepository":"https://github.com/ljhfr76-coder/vertical-safezone-specs","programmingLanguage":"JSON","license":"https://opensource.org/licenses/MIT","about":{"@type":"WebApplication","name":"ShortDramaMap","url":"https://shortdramamap.com/studio/vertical-safe-zone-checker"}}</script>
 </head>
 <body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="crumb" href="https://ljhfr76-coder.github.io/">ljhfr76-coder / <strong>vertical-safezone-specs</strong></a>
+      <div class="top-meta">
+        <span class="chip">MIT · v1.0.0</span>
+        <span class="chip chip-neutral">1080×1920 JSON</span>
+        <a class="gh-link" href="https://github.com/ljhfr76-coder/vertical-safezone-specs/blob/main/specs.json" rel="noopener">Raw specs.json</a>
+      </div>
+    </div>
+  </header>
   <main>
-    <span class="badge">MIT Machine-Readable 9:16 Specs · v1.0.0</span>
-    <h1>9:16 Vertical Safe-Zone &amp; FFmpeg Filter Generator</h1>
-    <p class="lead">Fetches <code>./specs.json</code> directly to compute safe pixel bounding boxes and generate copy-paste <code>ffmpeg drawbox</code> validation commands for TikTok, Reels, and Shorts.</p>
+    <div class="hero">
+      <h1>9:16 Vertical Safe-Zone &amp; FFmpeg Generator</h1>
+      <p class="lead">Fetches <code>./specs.json</code> directly in your browser to visualize platform HUD obstruction margins and generate copy-paste <code>ffmpeg drawbox</code> validation commands.</p>
+    </div>
 
-    <section class="card">
-      <h2>Platform Safe-Zone Selector</h2>
-      <label>Target Vertical Platform
-        <select id="plat"></select>
-      </label>
-      <pre id="specOut">Loading ./specs.json…</pre>
-      <pre id="ffmpegOut"></pre>
-    </section>
-
-    <section class="card">
-      <h2>Full Interactive NLE Overlay Exporter &amp; Pricing Workbench</h2>
-      <div class="links">
-        <a href="https://shortdramamap.com/studio/vertical-safe-zone-checker" rel="noopener">Visual Safe-Zone Checker (PNG Export)</a>
-        <a href="https://shortdramamap.com/specs" rel="noopener">All 10 Platform Delivery Specs</a>
-        <a href="https://shortdramamap.com/apps" rel="noopener">16 Short-Drama App Billing Guides</a>
-        <a href="https://github.com/ljhfr76-coder/vertical-safezone-specs/blob/main/specs.json" rel="noopener">Raw specs.json</a>
+    <section class="panel">
+      <div class="split">
+        <div>
+          <h2>Platform Safe-Zone Selector</h2>
+          <p class="sub">Switch platforms to recompute safe pixel coordinates and FFmpeg overlay filters live.</p>
+          <label>Target Vertical Platform
+            <select id="plat"></select>
+          </label>
+          <div class="kpi-row" style="margin-top:14px">
+            <div class="kpi"><div class="kpi-label">Usable area</div><div class="kpi-val" id="kPct">—</div></div>
+            <div class="kpi"><div class="kpi-label">Safe box</div><div class="kpi-val" id="kBox">—</div></div>
+            <div class="kpi"><div class="kpi-label">Bottom HUD</div><div class="kpi-val" id="kBot">—</div></div>
+          </div>
+          <div class="code-block">
+            <div class="code-head"><span>FFmpeg preview command</span><button type="button" class="copy-btn" data-copy="ffmpegOut">Copy</button></div>
+            <pre id="ffmpegOut">Loading ./specs.json…</pre>
+          </div>
+          <div class="code-block">
+            <div class="code-head"><span>Resolved JSON spec</span></div>
+            <pre id="specOut">Loading ./specs.json…</pre>
+          </div>
+        </div>
+        <div class="visual-stage">
+          <svg id="frameSvg" viewBox="0 0 180 320" width="210" height="373" role="img" aria-label="9:16 vertical safe-zone diagram" style="border-radius:14px;box-shadow:0 10px 28px rgba(15,23,42,0.18)">
+            <rect x="0" y="0" width="180" height="320" fill="#0f172a" />
+            <rect id="hazTop" x="0" y="0" width="180" height="25" fill="rgba(225,29,72,0.34)" />
+            <rect id="hazBot" x="0" y="250" width="180" height="70" fill="rgba(225,29,72,0.34)" />
+            <rect id="hazLeft" x="0" y="25" width="10" height="225" fill="rgba(225,29,72,0.22)" />
+            <rect id="hazRight" x="157" y="25" width="23" height="225" fill="rgba(225,29,72,0.28)" />
+            <rect id="safeRect" x="10" y="25" width="147" height="225" fill="rgba(16,185,129,0.16)" stroke="#34d399" stroke-width="1.6" />
+            <text id="safeLbl" x="83" y="138" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700" font-family="ui-monospace, monospace">SAFE ZONE</text>
+            <text id="dimLbl" x="83" y="155" text-anchor="middle" fill="#cbd5e1" font-size="9" font-family="ui-monospace, monospace">880 × 1350 px</text>
+          </svg>
+          <p id="noteLine" class="sub" style="margin:12px 0 0;text-align:center;max-width:34ch"></p>
+        </div>
       </div>
     </section>
-    <footer>MIT License · Zero telemetry · <a href="https://ljhfr76-coder.github.io/" style="color:#8ad0ff">All Open-Source Tools</a></footer>
+
+    <section class="panel">
+      <h2>Full Interactive NLE Overlay Exporter &amp; Pricing Workbench</h2>
+      <div class="links" style="margin-top:12px">
+        <a class="btn-primary" href="https://shortdramamap.com/studio/vertical-safe-zone-checker" rel="noopener">Visual Safe-Zone Checker (PNG Export)</a>
+        <a class="btn-secondary" href="https://shortdramamap.com/specs" rel="noopener">All 10 Platform Delivery Specs</a>
+        <a class="btn-secondary" href="https://shortdramamap.com/apps" rel="noopener">16 Short-Drama App Billing Guides</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>MIT License · Runs 100% locally in your browser · Zero telemetry</span>
+      <a href="https://ljhfr76-coder.github.io/">All Open-Source Tools</a>
+    </footer>
   </main>
   <script type="module">
     const data = await (await fetch("./specs.json")).json();
     const sel = document.getElementById("plat");
-    const entries = Object.entries(data.platforms);
-    for (const [key, val] of entries) {
+    for (const [key, val] of Object.entries(data.platforms)) {
       const opt = document.createElement("option");
       opt.value = key;
       opt.textContent = val.label || key;
@@ -67,9 +302,41 @@
     }
     function render() {
       const p = data.platforms[sel.value];
-      const safeW = data.canvas.width - p.leftPx - p.rightPx;
-      const safeH = data.canvas.height - p.topPx - p.bottomPx;
-      const pct = ((safeW * safeH) / (data.canvas.width * data.canvas.height) * 100).toFixed(1);
+      const cw = data.canvas.width, ch = data.canvas.height;
+      const safeW = cw - p.leftPx - p.rightPx;
+      const safeH = ch - p.topPx - p.bottomPx;
+      const pct = ((safeW * safeH) / (cw * ch) * 100).toFixed(1);
+
+      document.getElementById("kPct").textContent = pct + "%";
+      document.getElementById("kBox").textContent = safeW + "×" + safeH;
+      document.getElementById("kBot").textContent = p.bottomPx + "px";
+      document.getElementById("noteLine").textContent = p.notes || "";
+
+      const sx = (p.leftPx / cw) * 180;
+      const sy = (p.topPx / ch) * 320;
+      const sw = (safeW / cw) * 180;
+      const sh = (safeH / ch) * 320;
+      document.getElementById("hazTop").setAttribute("height", sy.toFixed(1));
+      document.getElementById("hazBot").setAttribute("y", (sy + sh).toFixed(1));
+      document.getElementById("hazBot").setAttribute("height", (320 - sy - sh).toFixed(1));
+      document.getElementById("hazLeft").setAttribute("y", sy.toFixed(1));
+      document.getElementById("hazLeft").setAttribute("width", sx.toFixed(1));
+      document.getElementById("hazLeft").setAttribute("height", sh.toFixed(1));
+      document.getElementById("hazRight").setAttribute("x", (sx + sw).toFixed(1));
+      document.getElementById("hazRight").setAttribute("y", sy.toFixed(1));
+      document.getElementById("hazRight").setAttribute("width", (180 - sx - sw).toFixed(1));
+      document.getElementById("hazRight").setAttribute("height", sh.toFixed(1));
+      const sr = document.getElementById("safeRect");
+      sr.setAttribute("x", sx.toFixed(1)); sr.setAttribute("y", sy.toFixed(1));
+      sr.setAttribute("width", sw.toFixed(1)); sr.setAttribute("height", sh.toFixed(1));
+      const cx = (sx + sw / 2).toFixed(1);
+      const cy = (sy + sh / 2).toFixed(1);
+      document.getElementById("safeLbl").setAttribute("x", cx);
+      document.getElementById("safeLbl").setAttribute("y", (Number(cy) - 5).toFixed(1));
+      document.getElementById("dimLbl").setAttribute("x", cx);
+      document.getElementById("dimLbl").setAttribute("y", (Number(cy) + 12).toFixed(1));
+      document.getElementById("dimLbl").textContent = safeW + " × " + safeH + " px";
+
       document.getElementById("specOut").textContent = JSON.stringify({
         platform: sel.value,
         safeBox: { x: p.leftPx, y: p.topPx, width: safeW, height: safeH, usableAreaPct: Number(pct) },
@@ -79,6 +346,11 @@
       document.getElementById("ffmpegOut").textContent =
         `ffmpeg -i input_9x16.mp4 -vf "drawbox=x=${p.leftPx}:y=${p.topPx}:w=${safeW}:h=${safeH}:color=lime@0.75:t=4" -c:a copy preview_safezone.mp4`;
     }
+    document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", async () => {
+      const text = document.getElementById(btn.dataset.copy).textContent;
+      await navigator.clipboard?.writeText(text).catch(() => {});
+      btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+    }));
     sel.addEventListener("change", render);
     render();
   </script>
